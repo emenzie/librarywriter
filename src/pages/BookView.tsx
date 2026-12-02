@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { EditorContent, useEditor, type Editor } from '@tiptap/react';
@@ -29,8 +29,25 @@ import {
 } from '../editor/layout';
 import { BookSettings } from '../components/BookSettings';
 import { ExportDialog } from '../components/ExportDialog';
-import { PixelBackdrop } from '../components/PixelBackdrop';
+import { PixelBackdrop, type PixelScene } from '../components/PixelBackdrop';
 import { deskScene } from '../pixel/roomScenes';
+
+/**
+ * The surroundings of the desk: the scene drawn around the open book, what you see
+ * when you look up, the room you can turn to, and the shelf you return to.
+ * The library's desk is the default; the apartment brings its own.
+ */
+export interface DeskWorld {
+  shelfPath: string;
+  /** What the room for set-aside books is called. */
+  archiveName?: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  scene: (instrument: Instrument) => PixelScene<any, any>;
+  LookUp: ComponentType<{ onLookDown: () => void; onLookAround: () => void }>;
+  Room: ComponentType<{ embedded?: boolean; onLookDown?: () => void }>;
+}
+
+const LIBRARY_DESK: DeskWorld = { shelfPath: '/library', scene: deskScene, LookUp: WindowView, Room: Study };
 
 const SAVE_DELAY = 500;
 const COVER_PAD = 14; // leather showing around the pages
@@ -74,7 +91,7 @@ function useViewport() {
   return size;
 }
 
-export function BookView() {
+export function BookView({ world = LIBRARY_DESK }: { world?: DeskWorld }) {
   const { id = '' } = useParams();
   const book = useLiveQuery(() => db.books.get(id), [id]);
   if (book === undefined) return <main className="room desk-room" />;
@@ -82,16 +99,16 @@ export function BookView() {
     return (
       <main className="room desk-room">
         <p className="room-hint">That volume isn’t on the shelf.</p>
-        <Link to="/library" className="pixel-btn">
-          Back to the library
+        <Link to={world.shelfPath} className="pixel-btn">
+          Back to the shelf
         </Link>
       </main>
     );
   }
-  return <OpenBook key={book.id} book={book} />;
+  return <OpenBook key={book.id} book={book} world={world} />;
 }
 
-function OpenBook({ book }: { book: Book }) {
+function OpenBook({ book, world }: { book: Book; world: DeskWorld }) {
   const navigate = useNavigate();
   const { playKey, typingOn, toggleTyping } = useSound();
   const vp = useViewport();
@@ -303,9 +320,9 @@ function OpenBook({ book }: { book: Book }) {
       transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1] }}
       aria-hidden={lookingUp}
     >
-      <PixelBackdrop anchorRef={scalerRef} scene={deskScene(instrument)} />
+      <PixelBackdrop anchorRef={scalerRef} scene={world.scene(instrument)} />
       <header className="book-toolbar pixel-bar">
-        <Link to="/library" className="pixel-btn ghost icon-label" aria-label="Return to the shelf">
+        <Link to={world.shelfPath} className="pixel-btn ghost icon-label" aria-label="Return to the shelf">
           ◀ <span className="label">Shelf</span>
         </Link>
         <button
@@ -476,7 +493,7 @@ function OpenBook({ book }: { book: Book }) {
         )}
       </nav>
 
-      <BookSettings book={book} open={settingsOpen} onClose={() => setSettingsOpen(false)} onArchived={() => navigate('/library')} />
+      <BookSettings book={book} open={settingsOpen} onClose={() => setSettingsOpen(false)} onArchived={() => navigate(world.shelfPath)} archiveName={world.archiveName} />
       <ExportDialog
         open={exportOpen}
         onClose={() => setExportOpen(false)}
@@ -516,11 +533,11 @@ function OpenBook({ book }: { book: Book }) {
           <AnimatePresence mode="wait" initial={false}>
             {view === 'window' ? (
               <motion.div key="window" className="lookup-pane" initial={{ x: '30%', opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: '30%', opacity: 0 }} transition={{ duration: 0.45 }}>
-                <WindowView onLookDown={() => setView('desk')} onLookAround={() => setView('room')} />
+                <world.LookUp onLookDown={() => setView('desk')} onLookAround={() => setView('room')} />
               </motion.div>
             ) : (
               <motion.div key="room" className="lookup-pane" initial={{ x: '-30%', opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: '-30%', opacity: 0 }} transition={{ duration: 0.45 }}>
-                <Study embedded onLookDown={() => setView('desk')} />
+                <world.Room embedded onLookDown={() => setView('desk')} />
               </motion.div>
             )}
           </AnimatePresence>

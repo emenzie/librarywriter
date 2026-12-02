@@ -1,0 +1,379 @@
+/* =========================================================
+   The apartment: bright, minimal, still 16-bit.
+   Every rule is scoped under html[data-world='apartment'], which is set only
+   while the apartment is on screen, so none of this can touch the library.
+   ========================================================= */
+
+html[data-world='apartment'] {
+  color-scheme: light;
+}
+
+/* The pixel textures are set inline on <html>, so override them (and the palette) one level down. */
+html[data-world='apartment'] body {
+  --ink: #2b2b2e;
+  --room: #f4f1ec;
+  --text: #2b2b2e;
+  --text-dim: #7a756c;
+  --paper: #fbf9f4;
+  --paper-2: #f0ede6;
+  --paper-3: #dcd7cd;
+  --gold-0: #b9b1a4;
+  --gold-1: #8a8478;
+  --gold-2: #4a4a52;
+  --gold-3: #2b2b2e;
+  --gold-4: #1c1c20;
+  --wood-0: #cfc8bc;
+  --wood-1: #dfd9cf;
+  --wood-2: #ece8e1;
+  --wood-3: #f6f3ee;
+  --wood-4: #fdfcfa;
+  --tex-wall: none;
+  --tex-shelf: none;
+  --tex-plank: none;
+  --tex-stone: none;
+  background: var(--room);
+  color: var(--text);
+}
+
+html[data-world='apartment'] .world-loading,
+html[data-world='apartment'] .room {
+  background: var(--room);
+}
+html[data-world='apartment'] .room::before {
+  display: none;
+}
+html[data-world='apartment'] .room-hint {
+  color: var(--text-dim);
+}
+
+/* ---------- buttons, panels, bars, cards ---------- */
+html[data-world='apartment'] .pixel-btn {
+  --face: #2f2f34;
+  --hi: #4d4d56;
+  --shade: #18181b;
+  --edge: #18181b;
+  --fg: #fbfaf7;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+html[data-world='apartment'] .pixel-btn.ghost {
+  --face: #fdfcfa;
+  --hi: #ffffff;
+  --shade: #dcd7cf;
+  --edge: #2f2f34;
+  --fg: #2f2f34;
+}
+html[data-world='apartment'] .pixel-btn.ghost.on {
+  --face: #ece8e1;
+  --fg: #18181b;
+}
+html[data-world='apartment'] .pixel-btn.danger {
+  --face: #c4553a;
+  --hi: #de7a5e;
+  --shade: #8e3622;
+  --edge: #5a1e10;
+  --fg: #ffffff;
+}
+html[data-world='apartment'] .pixel-btn.new-page-btn {
+  --face: #5f8f6a;
+  --hi: #86b38f;
+  --shade: #3e6448;
+  --edge: #22382a;
+  --fg: #ffffff;
+}
+html[data-world='apartment'] .pixel-btn.tool {
+  --face: #fdfcfa;
+  --hi: #ffffff;
+  --shade: #dcd7cf;
+  --edge: #2f2f34;
+  --fg: #2f2f34;
+}
+html[data-world='apartment'] .pixel-btn.tool.on {
+  --face: #2f2f34;
+  --hi: #18181b;
+  --shade: #4d4d56;
+  --fg: #fbfaf7;
+}
+
+html[data-world='apartment'] .pixel-panel {
+  background: rgba(253, 252, 250, 0.94);
+  border-color: #2f2f34;
+  box-shadow:
+    inset var(--px) var(--px) 0 0 #ffffff,
+    0 var(--px) 0 0 rgba(0, 0, 0, 0.12);
+}
+
+html[data-world='apartment'] .pixel-bar {
+  background: rgba(253, 252, 250, 0.96);
+  border-color: #2f2f34;
+  box-shadow:
+    inset 0 calc(-1 * var(--px)) 0 0 #ece8e1,
+    0 var(--px) 0 0 rgba(0, 0, 0, 0.12);
+}
+
+html[data-world='apartment'] .parchment {
+  color: var(--ink);
+  background: #fdfcfa;
+  border-color: #2b2b2e;
+  box-shadow:
+    inset var(--px) var(--px) 0 0 #ffffff,
+    inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 0 #e6e1d8,
+    inset 0 0 0 calc(3 * var(--px)) #fdfcfa,
+    inset 0 0 0 calc(4 * var(--px)) #e2ddd4;
+}
+
+/* ---------- room titles ---------- */
+html[data-world='apartment'] .plaque {
+  padding: 6px 28px;
+  background: #fdfcfa;
+  border-color: #2b2b2e;
+  box-shadow: 0 calc(2 * var(--px)) 0 0 rgba(0, 0, 0, 0.1);
+}
+html[data-world='apartment'] .plaque::before,
+html[data-world='apartment'] .plaque::after {
+  display: none;
+}
+html[data-world='apartment'] .plaque h1 {
+  color: #2b2b2e;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-shadow: none;
+}
+html[data-world='apartment'] .plaque.dim {
+  filter: none;
+}
+html[data-world='apartment'] .archive-link .count {
+  background: #2b2b2e;
+  color: #fbfaf7;
+}
+
+/* ---------- white shelving ---------- */
+html[data-world='apartment'] .bookcase {
+  background: #fbfaf7;
+  border-color: #d2cbc0;
+  box-shadow:
+    inset var(--px) var(--px) 0 0 #ffffff,
+    0 calc(2 * var(--px)) 0 0 rgba(0, 0, 0, 0.08);
+}
+html[data-world='apartment'] .bookcase::before {
+  background: #fdfcfa;
+  border-color: #d2cbc0;
+  box-shadow: inset 0 var(--px) 0 0 #ffffff;
+}
+html[data-world='apartment'] .shelf {
+  background: #efebe4;
+  box-shadow:
+    inset 0 calc(3 * var(--px)) 0 0 rgba(0, 0, 0, 0.06),
+    inset calc(2 * var(--px)) 0 0 0 rgba(0, 0, 0, 0.03);
+}
+html[data-world='apartment'] .shelf::after {
+  background: #fdfcfa;
+  box-shadow: 0 var(--px) 0 0 #d2cbc0;
+}
+html[data-world='apartment'] .archive-shelves .bookcase {
+  filter: none;
+}
+html[data-world='apartment'] .bookend {
+  background: #2b2b2e;
+  box-shadow: inset var(--px) var(--px) 0 0 #4d4d56;
+}
+html[data-world='apartment'] .add-slot {
+  border-color: #b9b1a4;
+  background: rgba(0, 0, 0, 0.02);
+  color: #6a655c;
+}
+html[data-world='apartment'] .add-slot:hover,
+html[data-world='apartment'] .add-slot:focus-visible {
+  border-color: #2b2b2e;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+/* cloth-bound spines in soft, sunlit colours */
+html[data-world='apartment'] .spine:not(.surprise-spine) {
+  background: color-mix(in srgb, var(--cover) 70%, #efe8da);
+  color: #fbfaf7;
+  box-shadow:
+    inset var(--px) 0 0 0 color-mix(in srgb, var(--cover) 45%, white),
+    inset calc(-2 * var(--px)) 0 0 0 color-mix(in srgb, var(--cover) 80%, black),
+    var(--px) 0 0 0 rgba(0, 0, 0, 0.25);
+}
+html[data-world='apartment'] .spine:not(.surprise-spine) .spine-band {
+  display: none;
+}
+html[data-world='apartment'] .spine:not(.surprise-spine) .spine-title {
+  text-shadow: none;
+  font-weight: 500;
+}
+html[data-world='apartment'] .spine:hover,
+html[data-world='apartment'] .spine:focus-visible {
+  outline-color: #2b2b2e;
+}
+
+/* ---------- dialogs ---------- */
+html[data-world='apartment'] .dialog-backdrop {
+  background: rgba(43, 40, 36, 0.35);
+}
+html[data-world='apartment'] .dialog-note,
+html[data-world='apartment'] .font-meta,
+html[data-world='apartment'] .chooser-note {
+  color: #5f5a52;
+}
+html[data-world='apartment'] .field > span,
+html[data-world='apartment'] .field > legend {
+  color: #7a756c;
+}
+html[data-world='apartment'] .field input:not([type]),
+html[data-world='apartment'] .field input[type='text'],
+html[data-world='apartment'] .num {
+  background: #ffffff;
+  border-color: #2b2b2e;
+  box-shadow: inset var(--px) var(--px) 0 0 #ece8e1;
+}
+html[data-world='apartment'] .field input:focus {
+  border-color: #5f8f6a;
+  background: #ffffff;
+}
+html[data-world='apartment'] .font-option {
+  background: rgba(0, 0, 0, 0.02);
+}
+html[data-world='apartment'] .font-option:has(input:checked) {
+  border-color: #2b2b2e;
+  background: rgba(95, 143, 106, 0.14);
+}
+html[data-world='apartment'] .radio-row input[type='radio'] {
+  accent-color: #2b2b2e;
+}
+html[data-world='apartment'] .archive-zone {
+  border-top-color: #dcd7cd;
+}
+html[data-world='apartment'] .chooser-option {
+  border-color: rgba(0, 0, 0, 0.18);
+  background: rgba(0, 0, 0, 0.02);
+}
+html[data-world='apartment'] .chooser-option:hover,
+html[data-world='apartment'] .chooser-option:focus-visible {
+  border-color: #2b2b2e;
+  background: rgba(95, 143, 106, 0.12);
+}
+html[data-world='apartment'] .chooser-option.last {
+  border-color: #5f8f6a;
+}
+html[data-world='apartment'] .chooser-last {
+  color: #5f8f6a;
+}
+
+/* ---------- the living room (the study's layout, in daylight) ---------- */
+html[data-world='apartment'] .living-room {
+  background: #f4f1ec;
+}
+html[data-world='apartment'] .study-fade {
+  background: #fbfaf7;
+}
+html[data-world='apartment'] .np-title {
+  color: #2b2b2e;
+}
+html[data-world='apartment'] .np-credit {
+  color: #7a756c;
+}
+html[data-world='apartment'] .portrait-backdrop {
+  background: rgba(43, 40, 36, 0.3);
+}
+html[data-world='apartment'] .portrait-frame {
+  background: #fdfcfa;
+  border-color: #1c1c20;
+  box-shadow:
+    inset 0 0 0 calc(3 * var(--px)) #fdfcfa,
+    var(--px) calc(2 * var(--px)) 0 0 rgba(0, 0, 0, 0.18);
+}
+html[data-world='apartment'] .portrait-frame img {
+  border-color: #e2ddd4;
+}
+html[data-world='apartment'] .portrait-connect a {
+  color: #2b2b2e;
+}
+html[data-world='apartment'] .window-view {
+  background: #f4f1ec;
+}
+
+/* ---------- the desk ---------- */
+html[data-world='apartment'] .desk-room {
+  background: #eedcbc;
+}
+html[data-world='apartment'] .book-title-btn {
+  color: #2b2b2e;
+  text-shadow: none;
+  font-weight: 500;
+}
+html[data-world='apartment'] .book-title-btn:hover {
+  color: #000000;
+}
+html[data-world='apartment'] .page-count {
+  color: #2b2b2e;
+  text-shadow: none;
+}
+/* a cloth-covered notebook with bright white paper */
+html[data-world='apartment'] .book {
+  background: color-mix(in srgb, var(--cover) 70%, #efe8da);
+  box-shadow:
+    inset 3px 3px 0 0 color-mix(in srgb, var(--cover) 45%, white),
+    inset -3px -3px 0 0 color-mix(in srgb, var(--cover) 80%, black),
+    0 0 0 3px #2b2b2e,
+    9px 12px 0 0 rgba(60, 50, 30, 0.22);
+}
+html[data-world='apartment'] .paper {
+  background: #fbf9f4;
+}
+html[data-world='apartment'] .paper.left {
+  box-shadow:
+    -3px 0 0 #f0ede6,
+    -6px 0 0 #e2ddd4,
+    -9px 0 0 #cfc8bc;
+  background: linear-gradient(to left, #e2ddd4 0 6px, #ece8e1 6px 15px, #f4f1ec 15px 27px, transparent 27px), #fbf9f4;
+}
+html[data-world='apartment'] .paper.right {
+  box-shadow:
+    3px 0 0 #f0ede6,
+    6px 0 0 #e2ddd4,
+    9px 0 0 #cfc8bc;
+  background: linear-gradient(to right, #e2ddd4 0 6px, #ece8e1 6px 15px, #f4f1ec 15px 27px, transparent 27px), #fbf9f4;
+}
+html[data-world='apartment'] .paper.single {
+  box-shadow:
+    3px 0 0 #f0ede6,
+    6px 0 0 #e2ddd4,
+    9px 0 0 #cfc8bc;
+  background: linear-gradient(to right, #ece8e1 0 6px, #f4f1ec 6px 15px, transparent 15px), #fbf9f4;
+}
+html[data-world='apartment'] .ruling {
+  background-image: linear-gradient(to bottom, transparent calc(100% - 3px), rgba(120, 150, 190, 0.22) calc(100% - 3px));
+}
+html[data-world='apartment'] .paper.left .ruling::before,
+html[data-world='apartment'] .paper.single .ruling::before {
+  background: rgba(204, 118, 86, 0.25);
+}
+html[data-world='apartment'] .folio {
+  color: #a39d92;
+}
+html[data-world='apartment'] .book-type {
+  color: #26262a;
+}
+html[data-world='apartment'] .flow {
+  caret-color: #c4553a;
+}
+html[data-world='apartment'] .flow p.is-editor-empty:first-child::before,
+html[data-world='apartment'] .page-break::after {
+  color: rgba(43, 43, 46, 0.32);
+}
+html[data-world='apartment'] .flow ::selection {
+  background: rgba(95, 143, 106, 0.28);
+}
+html[data-world='apartment'] .ProseMirror-selectednode.page-break {
+  background: rgba(95, 143, 106, 0.2);
+}
+/* the rollerball writes in a dark blue-black */
+html[data-world='apartment'] .ink-pen .book-type {
+  color: #1f2a4a;
+}
+html[data-world='apartment'] .ink-pen .flow {
+  caret-color: #1f2a4a;
+}

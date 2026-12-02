@@ -24,6 +24,13 @@ A notebook app set in a dim, lamplit early-1900s library, drawn in 16-bit pixel 
 
 **The archive** is a cold stone cellar beneath a barred window, reached from the library. Books you set aside wait on its dusty shelf. Return one to the library, or commit it to the pot-belly stove: the door swings open, the book flies in and burns to ash, and the door closes. Destroying a book asks you to type its title first, and cannot be undone.
 
+<details>
+<summary>Spoiler: there's more on the shelf than your notebooks</summary>
+
+The **Book of Surprises** always stands at the end of the library's bottom shelf. Take it down and light blooms out of it, and the whole app flips into a bright, minimal apartment high above a city on a sunny day: a living room with a wall of steel-framed glass, a linen sofa, a white-oak desk and a record player; white shelving between tall windows; a felt desk pad and a fountain pen; a view of the skyline with drifting clouds, the odd plane and rooftop water tanks; and a storage room with a paper shredder where the stove used to be. Your notebooks come with you, since both worlds share the same shelf. The same book stands at the end of the apartment bookshelf's bottom shelf, and takes you back. The app remembers which world you were in.
+
+</details>
+
 ## Typefaces
 
 Four free Google Fonts in the spirit of typewriter faces, chosen per book:
@@ -69,7 +76,8 @@ The app is built for the `/librarywriter/` path (`base` in `vite.config.ts`), so
 - **TipTap** (ProseMirror) for the editor, limited to paragraphs, bold, italic and page breaks. Pagination uses CSS multi-column layout at a fixed page size, so text, formatting and page numbers are identical on screen and in print.
 - **Dexie** for IndexedDB storage.
 - **Pixel art drawn in code.** Every scene is rendered into a small framebuffer, with ordered (Bayer) dithering and posterised lighting, then scaled up with sharp pixels. The rooms are never image files. Fire, snow, candle flames and the spinning record are animated at about 10–12 frames per second for a retro feel.
-- **Web Audio** for sound: the music is filtered to sound like a phonograph with a soft record crackle, and the fire's crackle, the typewriter keys and the stove's roar are synthesised live.
+- **The apartment is a separate world.** Its rooms, pixel art, sounds and styles live in `src/apartment/` and load as their own chunk, only once someone finds them. Every apartment style is scoped under `html[data-world='apartment']`, which is set only while the apartment is on screen, so it can't touch the library. Both worlds share the database, the editor and the music.
+- **Web Audio** for sound: the music is filtered to sound like a phonograph with a soft record crackle, and the fire's crackle, the typewriter keys, the stove's roar and the shredder are synthesised live.
 
 ```text
 src/
@@ -77,7 +85,8 @@ src/
   components/  Bookcase, spines, dialogs, pixel backdrops, the window view
   editor/      page geometry and TipTap extensions
   pixel/       the renderer and each scene: study, library, archive, desk, window
-  lib/         storage, sound, fonts, bindings
+  lib/         storage, sound, fonts, bindings, which world you're in
+  apartment/   the other world: its rooms, pixel scenes, sounds and scoped styles
 public/
   music/       the jazz tracks and their credits
 ```

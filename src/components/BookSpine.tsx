@@ -9,9 +9,11 @@ interface Props {
   onPick: (book: Book) => void;
   /** Lift the book off the shelf before onPick (the library); off in the archive. */
   pullOut?: boolean;
+  /** Extra class for a special spine (the Book of Surprises). */
+  className?: string;
 }
 
-export function BookSpine({ book, onPick, pullOut = true }: Props) {
+export function BookSpine({ book, onPick, pullOut = true, className = '' }: Props) {
   const { width, height, bands } = spineGeometry(book);
   const c = cover(book.cover);
   const reduce = useReducedMotion();
@@ -20,7 +22,7 @@ export function BookSpine({ book, onPick, pullOut = true }: Props) {
   return (
     <motion.button
       type="button"
-      className={`spine bands-${bands}`}
+      className={`spine bands-${bands} ${className}`}
       aria-label={`Take “${book.title}” from the shelf`}
       title={book.title}
       style={

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { LibraryLedger } from '../components/LibraryLedger';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -10,6 +10,9 @@ import type { CoverId } from '../lib/covers';
 import type { FontId } from '../lib/fonts';
 import { PixelBackdrop } from '../components/PixelBackdrop';
 import { libraryScene } from '../pixel/roomScenes';
+import { prefetchApartment } from '../lib/world';
+import { SurpriseSpine, SURPRISE_WIDTH } from '../components/SurpriseSpine';
+import { useWorldFlip } from '../components/WorldFlip';
 
 export function Library() {
   const navigate = useNavigate();
@@ -17,6 +20,14 @@ export function Library() {
   const caseRef = useRef<HTMLDivElement>(null);
   const books = useLiveQuery(() => db.books.where('status').equals('shelf').sortBy('createdAt'), []);
   const archivedCount = useLiveQuery(() => db.books.where('status').equals('archived').count(), []);
+
+  const surprise = useWorldFlip('apartment');
+
+  // Have the other world ready, in case the Book of Surprises is opened.
+  useEffect(() => {
+    const t = window.setTimeout(prefetchApartment, 1500);
+    return () => window.clearTimeout(t);
+  }, []);
 
   const pick = useCallback((b: Book) => navigate(`/book/${b.id}`), [navigate]);
   const close = useCallback(() => setDialogOpen(false), []);
@@ -49,11 +60,20 @@ export function Library() {
         </div>
       </header>
 
-      {books && <Bookcase anchorRef={caseRef} books={books} onPick={pick} onAdd={() => setDialogOpen(true)} />}
+      {books && (
+        <Bookcase
+          anchorRef={caseRef}
+          books={books}
+          onPick={pick}
+          onAdd={() => setDialogOpen(true)}
+          bottomExtra={{ width: SURPRISE_WIDTH, node: <SurpriseSpine onOpen={surprise.flip} /> }}
+        />
+      )}
 
       {books && <LibraryLedger />}
 
       <NewBookDialog open={dialogOpen} onClose={close} onCreate={create} />
+      {surprise.overlay}
     </motion.main>
   );
 }

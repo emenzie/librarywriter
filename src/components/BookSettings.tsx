@@ -9,9 +9,11 @@ interface Props {
   open: boolean;
   onClose: () => void;
   onArchived: () => void;
+  /** What the set-aside room is called ("the archive"; the apartment says "storage"). */
+  archiveName?: string;
 }
 
-export function BookSettings({ book, open, onClose, onArchived }: Props) {
+export function BookSettings({ book, open, onClose, onArchived, archiveName = 'the archive' }: Props) {
   const [title, setTitle] = useState(book.title);
   const [confirming, setConfirming] = useState(false);
 
@@ -45,7 +47,7 @@ export function BookSettings({ book, open, onClose, onArchived }: Props) {
       <div className="archive-zone">
         {confirming ? (
           <>
-            <p>Send “{book.title}” to the archive? You can restore it from there at any time.</p>
+            <p>Send “{book.title}” to {archiveName}? You can restore it from there at any time.</p>
             <div className="dialog-actions">
               <button type="button" className="pixel-btn ghost" onClick={() => setConfirming(false)}>
                 Keep it
@@ -58,13 +60,13 @@ export function BookSettings({ book, open, onClose, onArchived }: Props) {
                   onArchived();
                 }}
               >
-                To the archive
+                To {archiveName}
               </button>
             </div>
           </>
         ) : (
           <button type="button" className="pixel-btn ghost" onClick={() => setConfirming(true)}>
-            Send to the archive…
+            Send to {archiveName}…
           </button>
         )}
       </div>

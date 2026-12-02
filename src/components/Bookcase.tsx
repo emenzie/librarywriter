@@ -1,5 +1,5 @@
 import type { Book } from '../lib/db';
-import { packShelves } from '../lib/spine';
+import { packShelves, spineGeometry, SPINE_GAP } from '../lib/spine';
 import { useElementWidth } from '../lib/useElementWidth';
 import { BookSpine } from './BookSpine';
 
@@ -10,15 +10,24 @@ interface Props {
   onAdd?: () => void;
   minShelves?: number;
   pullOut?: boolean;
+  /** Something that always stands at the end of the bottom shelf (given its width in px). */
+  bottomExtra?: { width: number; node: React.ReactNode };
 }
 
 const SHELF_PADDING = 40; // left + right inner padding of a shelf, plus bookend
 
-export function Bookcase({ anchorRef, books, onPick, onAdd, minShelves = 3, pullOut = true }: Props) {
+export function Bookcase({ anchorRef, books, onPick, onAdd, minShelves = 3, pullOut = true, bottomExtra }: Props) {
   const [ref, width] = useElementWidth<HTMLDivElement>();
-  const { rows, addRow } =
-    width > 0 ? packShelves(books, width - SHELF_PADDING) : { rows: [books], addRow: 0 };
+  const inner = width - SHELF_PADDING;
+  const { rows, addRow } = width > 0 ? packShelves(books, inner) : { rows: [books], addRow: 0 };
   while (rows.length < minShelves) rows.push([]);
+  if (bottomExtra && width > 0) {
+    // Start a new bottom shelf if the extra won't fit beside the last books.
+    const used = rows[rows.length - 1].reduce((sum, b) => sum + spineGeometry(b).width + SPINE_GAP, 0);
+    const slot = onAdd && addRow === rows.length - 1 ? 64 : 0;
+    if (used + slot + bottomExtra.width + SPINE_GAP > inner && rows[rows.length - 1].length > 0) rows.push([]);
+  }
+  const last = rows.length - 1;
 
   return (
     <div className="bookcase" ref={anchorRef}>
@@ -33,7 +42,8 @@ export function Bookcase({ anchorRef, books, onPick, onAdd, minShelves = 3, pull
                 <span aria-hidden="true">+</span>
               </button>
             )}
-            {row.length > 0 && <span className="bookend" aria-hidden="true" />}
+            {bottomExtra && i === last && bottomExtra.node}
+            {(row.length > 0 || (bottomExtra && i === last)) && <span className="bookend" aria-hidden="true" />}
           </div>
         ))}
       </div>

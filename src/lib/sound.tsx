@@ -22,6 +22,8 @@ interface SoundState {
   toggleTyping: () => void;
   playKey: (kind: KeyKind, instrument?: Instrument) => void;
   playBurnSound: () => void;
+  /** Play a one-off synthesised effect (the caller builds it on the given context). */
+  playSfx: (play: (ctx: AudioContext) => void) => void;
   /** The study's fire crackle: on by default, toggled by tapping the fire. */
   fireOn: boolean;
   toggleFire: () => void;
@@ -210,6 +212,20 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
     playBurn(ctx);
   }, [getCtx]);
 
+  const playSfx = useCallback(
+    (play: (ctx: AudioContext) => void) => {
+      const ctx = getCtx();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') void ctx.resume();
+      try {
+        play(ctx);
+      } catch {
+        /* an effect failing must never break the room */
+      }
+    },
+    [getCtx],
+  );
+
   /* ---------- the fire ---------- */
   const [fireOn, setFireOn] = useState(() => readPref(FIRE_KEY, true));
   const fireOnRef = useRef(fireOn);
@@ -322,11 +338,12 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
       toggleTyping,
       playKey,
       playBurnSound,
+      playSfx,
       fireOn,
       toggleFire,
       setFireInView,
     }),
-    [musicOn, trackIdx, toggleMusic, nextTrack, typingOn, toggleTyping, playKey, playBurnSound, fireOn, toggleFire, setFireInView],
+    [musicOn, trackIdx, toggleMusic, nextTrack, typingOn, toggleTyping, playKey, playBurnSound, playSfx, fireOn, toggleFire, setFireInView],
   );
   return <SoundContext.Provider value={value}>{children}</SoundContext.Provider>;
 }
