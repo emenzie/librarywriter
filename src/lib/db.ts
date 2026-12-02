@@ -100,6 +100,24 @@ export async function createBook(title: string, coverId: CoverId, font: FontId):
 
 export async function updateBook(id: string, changes: Partial<Pick<Book, 'title' | 'cover' | 'font' | 'content'>>) {
   await db.books.update(id, { ...changes, updatedAt: Date.now() });
+  if (changes.content !== undefined) void requestPersistentStorage();
+}
+
+let persistAsked = false;
+
+/**
+ * Ask the browser not to clear the library when space runs low. Asked once, the first
+ * time real writing is saved (Firefox may show a prompt; Chrome and Edge decide silently).
+ */
+async function requestPersistentStorage() {
+  if (persistAsked) return;
+  persistAsked = true;
+  try {
+    if (!navigator.storage?.persist || (await navigator.storage.persisted())) return;
+    await navigator.storage.persist();
+  } catch {
+    /* not supported: the library is still saved, just without the extra protection */
+  }
 }
 
 export async function archiveBook(id: string) {

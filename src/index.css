@@ -1096,6 +1096,18 @@ a { color: inherit; }
   display: block;
 }
 
+/* quiet backup / restore controls under the library bookcase */
+.library-ledger {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+/* fade the buttons, not the container: opacity on the container would trap its dialogs beneath the shelves */
+.library-ledger > .pixel-btn { opacity: 0.75; }
+.library-ledger > .pixel-btn:hover,
+.library-ledger > .pixel-btn:focus-visible { opacity: 1; }
+
 /* a destroyed volume on its way into the stove */
 .flying-book {
   position: absolute;

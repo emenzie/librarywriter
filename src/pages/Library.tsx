@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { LibraryLedger } from '../components/LibraryLedger';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { motion } from 'framer-motion';
 import { createBook, db, type Book } from '../lib/db';
@@ -49,6 +50,8 @@ export function Library() {
       </header>
 
       {books && <Bookcase anchorRef={caseRef} books={books} onPick={pick} onAdd={() => setDialogOpen(true)} />}
+
+      {books && <LibraryLedger />}
 
       <NewBookDialog open={dialogOpen} onClose={close} onCreate={create} />
     </motion.main>

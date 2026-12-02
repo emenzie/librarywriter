@@ -39,7 +39,13 @@ The fountain pen writes in **La Belle Aurore**. The interface uses **Pixelify Sa
 
 ## Your writing stays on your device
 
-Books are stored in the browser's own storage (IndexedDB). There is no account and no server, and nothing you write leaves your device. Clearing your browser's site data for the app deletes your books. Google sign-in and syncing between devices may come later.
+Books are stored in the browser's own storage (IndexedDB). There is no account and no server, and nothing you write leaves your device. The first time you write, the app asks the browser to keep this storage permanently, so it isn't cleared automatically when the device runs low on space.
+
+Your library lives in one browser on one device. Clearing the browser's site data, or using a private window, deletes it. On iPhone and iPad, add the app to your Home Screen: Safari can clear the storage of websites that haven't been visited for about a week.
+
+**Back up library**, under the bookcase, saves every volume (shelf and archive) to a `.json` file. **Restore** loads a backup into any browser. It adds books you don't have, and where a book is in both, keeps whichever copy was edited most recently, so an old backup never overwrites newer writing. Use it to keep a copy safe, or to move your library to another browser or device.
+
+Google sign-in and syncing between devices may come later.
 
 ## Running it
 
