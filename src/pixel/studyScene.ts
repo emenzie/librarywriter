@@ -24,6 +24,7 @@ export const REGIONS = {
   desk: { x: 284, y: 120, w: 108, h: 92 },
   phonograph: { x: 414, y: 82, w: 64, h: 130 },
   painting: { x: 156, y: 34, w: 64, h: 54 },
+  fire: { x: 158, y: 150, w: 60, h: 58 },
 } as const;
 
 const WIN = { x: 262, y: 20, w: 144, h: 148 };

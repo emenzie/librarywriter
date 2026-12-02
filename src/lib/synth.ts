@@ -77,6 +77,56 @@ function bell(ctx: AudioContext, at: number) {
   }
 }
 
+/**
+ * A dry fire crackle, loopable: short ticks (sometimes in quick clusters), the odd
+ * sharper snap and a rare pop of sap, over silence. No rumble or swell, which made
+ * the earlier version sound like waves.
+ */
+export function makeFireBuffer(ctx: AudioContext): AudioBuffer {
+  const seconds = 17; // long and irregular enough that the loop isn't noticeable
+  const sr = ctx.sampleRate;
+  const n = Math.floor(sr * seconds);
+  const buf = ctx.createBuffer(1, n, sr);
+  const d = buf.getChannelData(0);
+
+  /** One click: a burst of high-passed noise with a fast exponential decay. */
+  const click = (at: number, ms: number, amp: number) => {
+    const len = Math.max(8, Math.floor((sr * ms) / 1000));
+    let prev = 0;
+    for (let j = 0; j < len && at + j < n; j++) {
+      const white = Math.random() * 2 - 1;
+      const hp = white - prev; // first difference: bright, dry, no low end
+      prev = white;
+      d[at + j] += hp * amp * Math.exp((-6 * j) / len);
+    }
+  };
+
+  const at = (t: number) => Math.floor(t * sr);
+  // small ticks, sometimes clustered like real embers
+  for (let t = 0.1; t < seconds; ) {
+    t += -Math.log(1 - Math.random()) / 3.5;
+    if (t >= seconds) break;
+    const cluster = Math.random() < 0.3 ? 2 + Math.floor(Math.random() * 4) : 1;
+    let ct = t;
+    for (let k = 0; k < cluster; k++) {
+      click(at(ct), 1 + Math.random() * 3, 0.15 + Math.random() * 0.25);
+      ct += 0.015 + Math.random() * 0.06;
+    }
+  }
+  // sharper snaps
+  for (let t = 0.5; t < seconds; ) {
+    t += -Math.log(1 - Math.random()) / 0.8;
+    if (t >= seconds) break;
+    click(at(t), 4 + Math.random() * 6, 0.45 + Math.random() * 0.3);
+  }
+  // an occasional pop of sap
+  for (let t = 2 + Math.random() * 3; t < seconds - 0.2; t += 4 + Math.random() * 5) {
+    click(at(t), 12, 0.75);
+    click(at(t + 0.012), 6, 0.35);
+  }
+  return buf;
+}
+
 /** A book thrown on the fire: a rising whoosh, then crackle. */
 export function playBurn(ctx: AudioContext) {
   const t = ctx.currentTime + 0.01;

@@ -69,7 +69,7 @@ The app is built for the `/librarywriter/` path (`base` in `vite.config.ts`), so
 - **TipTap** (ProseMirror) for the editor, limited to paragraphs, bold, italic and page breaks. Pagination uses CSS multi-column layout at a fixed page size, so text, formatting and page numbers are identical on screen and in print.
 - **Dexie** for IndexedDB storage.
 - **Pixel art drawn in code.** Every scene is rendered into a small framebuffer, with ordered (Bayer) dithering and posterised lighting, then scaled up with sharp pixels. The rooms are never image files. Fire, snow, candle flames and the spinning record are animated at about 10–12 frames per second for a retro feel.
-- **Web Audio** for sound: the music is filtered to sound like a phonograph with a soft record crackle, and the typewriter keys and the stove's roar are synthesised live.
+- **Web Audio** for sound: the music is filtered to sound like a phonograph with a soft record crackle, and the fire's crackle, the typewriter keys and the stove's roar are synthesised live.
 
 ```text
 src/

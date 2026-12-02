@@ -25,7 +25,13 @@ interface StudyProps {
 
 export function Study({ embedded = false, onLookDown }: StudyProps = {}) {
   const navigate = useNavigate();
-  const { musicOn, toggleMusic, nextTrack, track } = useSound();
+  const { musicOn, toggleMusic, nextTrack, track, fireOn, toggleFire, setFireInView } = useSound();
+
+  // The fire crackles quietly while the study is in view.
+  useEffect(() => {
+    setFireInView(true);
+    return () => setFireInView(false);
+  }, [setFireInView]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const playingRef = useRef(musicOn);
@@ -158,6 +164,15 @@ export function Study({ embedded = false, onLookDown }: StudyProps = {}) {
             style={pct(REGIONS.painting)}
             onClick={openPortrait}
             aria-label="The painting above the fireplace"
+          />
+          <button
+            type="button"
+            className="hotspot"
+            style={pct(REGIONS.fire)}
+            onClick={toggleFire}
+            aria-pressed={fireOn}
+            data-fire-toggle
+            aria-label={fireOn ? 'The fire: quiet its crackle' : 'The fire: let it crackle'}
           />
           <button
             type="button"

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ARTIST_CREDIT, TRACKS, type KeyKind, type Track } from './soundData';
-import { makeCrackle, playBurn, playTypewriter } from './synth';
+import { makeCrackle, makeFireBuffer, playBurn, playTypewriter } from './synth';
 import type { Instrument } from './fonts';
 
 export { ARTIST_CREDIT, TRACKS };
@@ -10,6 +10,8 @@ const MUSIC_VOLUME = 0.42;
 const CRACKLE_VOLUME = 0.035;
 const MUSIC_KEY = 'lw.music';
 const TYPING_KEY = 'lw.typing';
+const FIRE_KEY = 'lw.fire';
+const FIRE_VOLUME = 0.2;
 
 interface SoundState {
   musicOn: boolean;
@@ -20,6 +22,11 @@ interface SoundState {
   toggleTyping: () => void;
   playKey: (kind: KeyKind, instrument?: Instrument) => void;
   playBurnSound: () => void;
+  /** The study's fire crackle: on by default, toggled by tapping the fire. */
+  fireOn: boolean;
+  toggleFire: () => void;
+  /** The study tells the provider when the fire is in view (mounted). */
+  setFireInView: (inView: boolean) => void;
 }
 
 const SoundContext = createContext<SoundState | null>(null);
@@ -203,6 +210,93 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
     playBurn(ctx);
   }, [getCtx]);
 
+  /* ---------- the fire ---------- */
+  const [fireOn, setFireOn] = useState(() => readPref(FIRE_KEY, true));
+  const fireOnRef = useRef(fireOn);
+  fireOnRef.current = fireOn;
+  const fireInView = useRef(false);
+  const fireNodes = useRef<{ src: AudioBufferSourceNode; gain: GainNode } | null>(null);
+  const fireBuffer = useRef<AudioBuffer | null>(null);
+
+  const startFire = useCallback(() => {
+    if (fireNodes.current || !fireInView.current || !fireOnRef.current) return;
+    const ctx = getCtx();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') void ctx.resume();
+    if (ctx.state !== 'running' && ctx.state !== 'suspended') return;
+    fireBuffer.current ??= makeFireBuffer(ctx);
+    const src = ctx.createBufferSource();
+    src.buffer = fireBuffer.current;
+    src.loop = true;
+    // keep the crackle warm rather than hissy
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 6500;
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 700;
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    src.connect(hp).connect(lp).connect(gain).connect(ctx.destination);
+    src.start(0, Math.random() * 10);
+    const t = ctx.currentTime;
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(FIRE_VOLUME, t + 2.5);
+    fireNodes.current = { src, gain };
+  }, [getCtx]);
+
+  const stopFire = useCallback(() => {
+    const nodes = fireNodes.current;
+    const ctx = ctxRef.current;
+    if (!nodes || !ctx) return;
+    fireNodes.current = null;
+    const t = ctx.currentTime;
+    nodes.gain.gain.cancelScheduledValues(t);
+    nodes.gain.gain.setValueAtTime(nodes.gain.gain.value, t);
+    nodes.gain.gain.linearRampToValueAtTime(0, t + 0.8);
+    nodes.src.stop(t + 0.85);
+  }, []);
+
+  const setFireInView = useCallback(
+    (inView: boolean) => {
+      fireInView.current = inView;
+      // Only start straight away if sound is already allowed; otherwise the first tap starts it.
+      if (inView && ctxRef.current?.state === 'running') startFire();
+      if (!inView) stopFire();
+    },
+    [startFire, stopFire],
+  );
+
+  const toggleFire = useCallback(() => {
+    const next = !fireOnRef.current;
+    fireOnRef.current = next;
+    setFireOn(next);
+    writePref(FIRE_KEY, next);
+    if (next) startFire();
+    else stopFire();
+  }, [startFire, stopFire]);
+
+  // Sound is only allowed after a gesture: start the fire on the first tap or key in the study.
+  useEffect(() => {
+    const kick = (e: Event) => {
+      if ((e.target as Element | null)?.closest?.('[data-fire-toggle]')) return; // the toggle handles itself
+      startFire();
+    };
+    // The fire goes quiet while the tab is hidden, and returns when it's back.
+    const onVisibility = () => {
+      if (document.hidden) stopFire();
+      else if (ctxRef.current?.state === 'running') startFire();
+    };
+    window.addEventListener('pointerdown', kick);
+    window.addEventListener('keydown', kick);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('pointerdown', kick);
+      window.removeEventListener('keydown', kick);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [startFire, stopFire]);
+
   // Browsers only allow sound after a gesture: resume a remembered "on" at the first tap.
   useEffect(() => {
     if (!wantMusic.current) return;
@@ -219,8 +313,20 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
   }, [start]);
 
   const value = useMemo(
-    () => ({ musicOn, track: TRACKS[trackIdx], toggleMusic, nextTrack, typingOn, toggleTyping, playKey, playBurnSound }),
-    [musicOn, trackIdx, toggleMusic, nextTrack, typingOn, toggleTyping, playKey, playBurnSound],
+    () => ({
+      musicOn,
+      track: TRACKS[trackIdx],
+      toggleMusic,
+      nextTrack,
+      typingOn,
+      toggleTyping,
+      playKey,
+      playBurnSound,
+      fireOn,
+      toggleFire,
+      setFireInView,
+    }),
+    [musicOn, trackIdx, toggleMusic, nextTrack, typingOn, toggleTyping, playKey, playBurnSound, fireOn, toggleFire, setFireInView],
   );
   return <SoundContext.Provider value={value}>{children}</SoundContext.Provider>;
 }
